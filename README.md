@@ -6,7 +6,7 @@
 
 > 当前版本 **0.1.0（骨架）**：公共工程骨架、实例配置、基础巡检/探测、扩展与嵌入接口已就绪。
 
-> 统一官网：[https://otoolkit.github.io/#nginx](https://otoolkit.github.io/#nginx) · 所属组织：[OToolkit](https://github.com/otoolkit)
+> 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · [AI 使用指南](https://otoolkit.github.io/ai-guide/) · [站点 llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
 ## 快速开始
 

@@ -6,7 +6,9 @@
 
 > 当前版本 **0.1.0（骨架）**：公共工程骨架、实例配置、基础巡检/探测、扩展与嵌入接口已就绪。
 
-> 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · [AI 使用指南](https://otoolkit.github.io/ai-guide/) · [站点 llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
+> 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
+
+> 离线、无 AI 也能完整使用：直接运行 `nginxtoolbox` 进入交互菜单，`nginxtoolbox --help` / `doctor` / `cheat` 均随包提供。
 
 ## 快速开始
 

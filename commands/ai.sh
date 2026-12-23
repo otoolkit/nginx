@@ -57,6 +57,12 @@ ai_recipes() {
 可用性探测	nginxtoolbox ping -i prod-nginx	优先探测 stub_status，否则执行 nginx -t
 实例校验	nginxtoolbox instance validate prod-nginx	检查必填字段
 离线速查	nginxtoolbox cheat show config	输出 nginx 配置检查与重载命令
+配置摘要	nginxtoolbox config --json	只读；语法校验与 server/upstream 计数
+vhost/upstream	nginxtoolbox vhosts --json / upstreams --json	解析生效配置（含 include）
+运行时指标	nginxtoolbox status --json	读取 stub_status 指标
+证书检查	nginxtoolbox certs --json	检查 ssl_certificate 主体与有效期
+错误日志	nginxtoolbox logs -n 20 --json	级别计数与最近日志
+生态联动	nginxtoolbox related --json	linux/prometheus/grafana/deps 联动
 EOF
   return 0
 }

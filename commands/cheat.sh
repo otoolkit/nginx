@@ -31,6 +31,8 @@ sites      站点与上游
 logs       日志摘要
 tls        证书检查
 openresty  OpenResty 检查
+runtime    运行时指标与日志排查
+related    OToolkit 生态联动
 EOF
   return 0
 }
@@ -70,8 +72,21 @@ openresty -V
 tail -n 200 /usr/local/openresty/nginx/logs/error.log
 EOF
       ;;
+    runtime)
+      cat <<'EOF'
+nginxtoolbox status --json
+nginxtoolbox certs --json
+nginxtoolbox logs -n 50 --json
+EOF
+      ;;
+    related)
+      cat <<'EOF'
+nginxtoolbox related --json
+nginxtoolbox related
+EOF
+      ;;
     *)
-      nginx_suggest_action "$__topic" config sites logs tls openresty
+      nginx_suggest_action "$__topic" config sites logs tls openresty runtime related
       return "$SK_USAGE"
       ;;
   esac

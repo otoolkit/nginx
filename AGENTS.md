@@ -36,7 +36,7 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
 - 凭证不得进入命令行参数、日志、报告、AI 输出；实例配置只存凭证文件引用，不 `source`。
 - Bash 3.2：禁 `declare -A` / `local -n` / `mapfile` / `${v^^}` / `[[ -v ]]`；
   空数组写 `${arr[@]+"${arr[@]}"}`；管道中不用 `head` / `grep -q`。
-- 当前 v0.1.0 为骨架：通用层由 `linuxtoolbox` 改名继承，后续按领域逐步裁剪补齐。
+- 当前 v0.2.0：在通用骨架之上已实现 Nginx 领域只读诊断命令与 OToolkit 生态联动（related）。
 
 ## 交付前自检
 
@@ -53,4 +53,6 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
 
 ## 当前范围
 
-骨架：公共层、实例配置、info/ping/health、速查/AI/扩展/嵌入。后续：Nginx / OpenResty 实例配置、配置校验与清单、stub_status、vhost/upstream/证书清单、访问与错误日志摘要、配置备份与回滚、安全审计。
+已实现：公共层、实例配置、info/ping/health、config（语法校验/配置解析）、vhosts、upstreams、status（stub_status）、certs、logs、related 生态联动、速查/AI/扩展/嵌入。
+
+后续：配置备份与回滚、变更审计。

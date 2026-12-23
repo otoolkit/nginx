@@ -28,6 +28,7 @@ if ! load_shellkit "$NGTB_ROOT" "$NGTB_HOME"; then
 fi
 
 . "$NGTB_ROOT/lib/nginx.sh"
+. "$NGTB_ROOT/lib/nginx_query.sh"
 . "$NGTB_ROOT/lib/registry.sh"
 
 if ! declare -F _t >/dev/null 2>&1; then

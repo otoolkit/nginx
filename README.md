@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 Nginx / OpenResty 运维工具箱，覆盖配置、运行时、证书、日志与上游诊断。
 
-> 当前版本 **0.1.0（骨架）**：公共工程骨架、实例配置、基础巡检/探测、扩展与嵌入接口已就绪。
+> 当前版本 **0.2.0**：公共基础设施之上新增配置/vhost/upstream 解析、stub_status 指标、证书检查、错误日志摘要与 OToolkit 生态联动命令。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -23,6 +23,14 @@
     ./bin/nginxtoolbox info
     ./bin/nginxtoolbox ping
 
+    ./bin/nginxtoolbox config --json
+    ./bin/nginxtoolbox vhosts --json
+    ./bin/nginxtoolbox upstreams --json
+    ./bin/nginxtoolbox status --json
+    ./bin/nginxtoolbox certs --json
+    ./bin/nginxtoolbox logs -n 20 --json
+    ./bin/nginxtoolbox related --json
+
 ## 命令
 
 | 命令 | 说明 |
@@ -36,9 +44,35 @@
 | `info [-i NAME]` | 工具箱与实例概况（只读） |
 | `ping [-i NAME]` | 实例连通性/可用性探测 |
 | `health [scope] [--json]` | 基础健康巡检（退出码 1 表示有 FAIL） |
+| `config [-i NAME] [--json]` | 配置摘要与 `nginx -t` 语法校验（只读） |
+| `vhosts [-i NAME] [--json]` | 解析 server 块：listen/server_name/root/证书（只读） |
+| `upstreams [-i NAME] [--json]` | 解析 upstream 块与后端 server（只读） |
+| `status [-i NAME] [--json]` | 读取 stub_status 运行时指标 |
+| `certs [-i NAME] [--json]` | 检查 ssl_certificate 证书主体与有效期 |
+| `logs [PATH] [-n N] [--json]` | 汇总错误日志级别并输出最近日志 |
+| `related [--json]` | OToolkit 生态相关工具箱与联动提示 |
 | `extend` | 扩展管理（list/path/new/doc） |
 | `embed` | 嵌出基础库到其他工程（to DIR / api） |
 | `api` | 打印公开 API |
+
+## 安全约定
+
+- 新命令均为只读查询：`config` 只做语法校验，`status` 只 GET stub_status URL，不执行 reload/重启。
+- `logs` 输出默认截断 240 字符；`vhosts`/`upstreams` 只解析配置文本，不修改配置。
+- 外部工具查找顺序：`$OTOOLKIT_DEPS_DIR/bin` → `<home>/deps/bin` → `NGTB_DEPS_DIR/bin` → `PATH`。
+- 未配置 `NGTB_STATUS_URL` 时 `status` 返回退出码 3（前置不满足），不伪装成功。
+
+## 与 OToolkit 生态联动
+
+- 离线依赖：`otoolkit/deps` v0.1.0 提供可选 `nginx` 与 `jq`/`curl` 等基础工具；设置 `OTOOLKIT_DEPS_DIR` 后可被本工具箱优先发现。
+- 相关工具箱：`linux`（宿主机巡检）、`prometheus`（采集 stub_status 指标）、`grafana`（Nginx 看板）；运行 `nginxtoolbox related --json` 查看安装状态。
+- 跨项目文档：[工具箱矩阵](https://otoolkit.github.io/toolboxes/) · [离线使用指南](https://otoolkit.github.io/usage/) · [AI 指南](https://otoolkit.github.io/ai-guide/)。
+
+## 典型使用场景
+
+1. 配置体检：`config --json` 看语法校验与 server/upstream 数量，再 `vhosts`/`upstreams` 看明细。
+2. 运行观测：`status --json` 查看 active/accepts/requests，`certs` 检查证书是否过期，`logs -n 50` 定位错误。
+3. 生态联动：`related --json` 输出建议配合的 `linux`/`prometheus`/`grafana`/`deps` 及安装状态。
 
 ## 实例配置
 
@@ -61,6 +95,7 @@
     bin/nginxtoolbox             入口
     lib/bootstrap.sh       基础层入口（embed / use_toolbox 引用这一层）
     lib/nginx.sh        领域 API（nginx_*）
+    lib/nginx_query.sh  领域查询辅助层（实例装载/配置展开/工具查找）
     lib/registry.sh        命令元数据（ngtb_cmd）
     lib/app.sh             应用装配层
     lib/interactive.sh     交互菜单 + REPL

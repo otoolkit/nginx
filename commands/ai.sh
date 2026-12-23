@@ -63,6 +63,10 @@ vhost/upstream	nginxtoolbox vhosts --json / upstreams --json	解析生效配置�
 证书检查	nginxtoolbox certs --json	检查 ssl_certificate 主体与有效期
 错误日志	nginxtoolbox logs -n 20 --json	级别计数与最近日志
 生态联动	nginxtoolbox related --json	linux/prometheus/grafana/deps 联动
+配置备份	nginxtoolbox backup create	配置目录打包 + manifest + sha256
+备份校验	nginxtoolbox backup verify DIR	sha256 与 manifest 校验
+配置恢复	nginxtoolbox restore DIR --apply --yes	默认演练；生产需 --confirm-production
+配置审计	nginxtoolbox audit --json	server_tokens/autoindex/ssl_protocols
 EOF
   return 0
 }

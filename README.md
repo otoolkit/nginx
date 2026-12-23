@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 Nginx / OpenResty 运维工具箱，覆盖配置、运行时、证书、日志与上游诊断。
 
-> 当前版本 **0.2.0**：公共基础设施之上新增配置/vhost/upstream 解析、stub_status 指标、证书检查、错误日志摘要与 OToolkit 生态联动命令。
+> 当前版本 **0.3.0**：在 0.2.0 只读诊断基础上新增配置备份/恢复（默认演练与生产确认）及配置安全基线审计。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -31,6 +31,13 @@
     ./bin/nginxtoolbox logs -n 20 --json
     ./bin/nginxtoolbox related --json
 
+    ./bin/nginxtoolbox backup create
+    ./bin/nginxtoolbox backup list
+    ./bin/nginxtoolbox backup verify DIR
+    ./bin/nginxtoolbox restore DIR               # 默认演练
+    ./bin/nginxtoolbox restore DIR --apply --yes
+    ./bin/nginxtoolbox audit --json
+
 ## 命令
 
 | 命令 | 说明 |
@@ -51,6 +58,9 @@
 | `certs [-i NAME] [--json]` | 检查 ssl_certificate 证书主体与有效期 |
 | `logs [PATH] [-n N] [--json]` | 汇总错误日志级别并输出最近日志 |
 | `related [--json]` | OToolkit 生态相关工具箱与联动提示 |
+| `backup [create\|list\|verify DIR]` | 配置备份（tar.gz + manifest.json + sha256） |
+| `restore DIR [--apply --yes]` | 配置恢复演练/落盘（生产实例需 --confirm-production NAME） |
+| `audit [--json]` | 配置安全基线审计（server_tokens/autoindex/ssl_protocols） |
 | `extend` | 扩展管理（list/path/new/doc） |
 | `embed` | 嵌出基础库到其他工程（to DIR / api） |
 | `api` | 打印公开 API |
@@ -61,6 +71,7 @@
 - `logs` 输出默认截断 240 字符；`vhosts`/`upstreams` 只解析配置文本，不修改配置。
 - 外部工具查找顺序：`$OTOOLKIT_DEPS_DIR/bin` → `<home>/deps/bin` → `NGTB_DEPS_DIR/bin` → `PATH`。
 - 未配置 `NGTB_STATUS_URL` 时 `status` 返回退出码 3（前置不满足），不伪装成功。
+- `backup` 备份实例配置目录并生成 manifest + sha256；`restore` 默认演练，落盘需 `--apply --yes`，生产实例（NGTB_ENV=production/prod/online）还需 `--confirm-production NAME`，恢复前会检查归档路径并保留当前配置安全副本。
 
 ## 与 OToolkit 生态联动
 
@@ -72,7 +83,8 @@
 
 1. 配置体检：`config --json` 看语法校验与 server/upstream 数量，再 `vhosts`/`upstreams` 看明细。
 2. 运行观测：`status --json` 查看 active/accepts/requests，`certs` 检查证书是否过期，`logs -n 50` 定位错误。
-3. 生态联动：`related --json` 输出建议配合的 `linux`/`prometheus`/`grafana`/`deps` 及安装状态。
+3. 变更保护：`backup create` 备份当前配置，`audit --json` 检查安全基线（server_tokens/autoindex/ssl_protocols），`restore DIR --apply --yes` 可回滚。
+4. 生态联动：`related --json` 输出建议配合的 `linux`/`prometheus`/`grafana`/`deps` 及安装状态。
 
 ## 实例配置
 

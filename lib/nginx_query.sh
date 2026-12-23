@@ -97,3 +97,38 @@ nginx_curl_get() {
   printf '%s' "$__out"
   return 0
 }
+
+# nginx_sha256_file FILE —— 计算文件 sha256
+nginx_sha256_file() {
+  local __f=${1:-}
+  [ -r "$__f" ] || return 1
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$__f" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$__f" | awk '{print $1}'
+  else
+    return 1
+  fi
+}
+
+# nginx_backup_manifest_get DIR KEY —— 从 manifest.json 取字段（简单单行 JSON）
+nginx_backup_manifest_get() {
+  local __dir=${1:-} __key=${2:-}
+  [ -r "$__dir/manifest.json" ] || return 1
+  sed -n 's/.*"'"$__key"'":"\([^"]*\)".*/\1/p' "$__dir/manifest.json" | awk 'NR==1'
+}
+
+# nginx_backup_verify DIR —— 校验备份目录完整性与 sha256；成功返回 0，缺失返回 3，校验失败返回 5
+nginx_backup_verify() {
+  local __dir=${1:-} __expect="" __actual=""
+  if [ -z "$__dir" ] || [ ! -d "$__dir" ]; then log_error "备份目录不存在: ${__dir:-<empty>}"; return 3; fi
+  if [ ! -r "$__dir/manifest.json" ] || [ ! -r "$__dir/config.tar.gz" ]; then
+    log_error "备份缺少 manifest.json 或 config.tar.gz: $__dir"
+    return 3
+  fi
+  __expect=$(nginx_backup_manifest_get "$__dir" sha256) || __expect=""
+  if [ -z "$__expect" ]; then log_error "备份 manifest 缺少 sha256: $__dir"; return 5; fi
+  __actual=$(nginx_sha256_file "$__dir/config.tar.gz") || { log_error "缺少 sha256 工具"; return 3; }
+  if [ "$__actual" != "$__expect" ]; then log_error "备份 sha256 不匹配: 期望 $__expect 实际 $__actual"; return 5; fi
+  return 0
+}

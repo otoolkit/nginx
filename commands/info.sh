@@ -9,8 +9,8 @@ cmd_info() {
   cli_opts "$@" || return $?
   app_conf_load || return $?
   [ -n "$__inst" ] || __inst=$(nginx_instance_current 2>/dev/null || true)
-  __ver=$(tr -d '[:space:]' <"$APP_ROOT/VERSION" 2>/dev/null || printf 'dev')
-  __sk=$(tr -d '[:space:]' <"${SHELLKIT_ROOT:-$APP_ROOT/vendor/shellkit}/VERSION" 2>/dev/null || printf 'dev')
+  __ver=$(tr -d '[:space:]' <"${NGTB_ROOT:-$APP_ROOT}/VERSION" 2>/dev/null || printf 'dev')
+  __sk=$(tr -d '[:space:]' <"${SHELLKIT_ROOT:-${NGTB_ROOT:-$APP_ROOT}/vendor/shellkit}/VERSION" 2>/dev/null || printf 'dev')
   printf 'toolbox: %s\n' "nginxtoolbox"
   printf 'version: %s (api v%s, shellkit %s)\n' "$__ver" "$NGTB_API_VERSION" "$__sk"
   printf 'host: %s\n' "$(nginx_distro 2>/dev/null || printf '?')"

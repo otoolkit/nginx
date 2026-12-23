@@ -13,7 +13,7 @@ cmd_health() {
   if [ "$__json" = "1" ]; then NGTB_CHECK_QUIET=1; export NGTB_CHECK_QUIET; fi
   nginx_check_begin "Nginx/OpenResty 健康巡检"
   if [ -n "${SHELLKIT_ROOT:-}" ] && [ -r "$SHELLKIT_ROOT/lib/bootstrap.sh" ]; then nginx_check_ok "shellkit 已加载: ${SHELLKIT_ROOT}"; else nginx_check_fail "shellkit 未加载"; fi
-  if [ -f "$APP_ROOT/VERSION" ]; then nginx_check_ok "工程版本文件存在: $(tr -d '[:space:]' <"$APP_ROOT/VERSION" 2>/dev/null || printf '?')"; else nginx_check_fail "缺少 VERSION 文件"; fi
+  if [ -f "${NGTB_ROOT:-$APP_ROOT}/VERSION" ]; then nginx_check_ok "工程版本文件存在: $(tr -d '[:space:]' <"${NGTB_ROOT:-$APP_ROOT}/VERSION" 2>/dev/null || printf '?')"; else nginx_check_fail "缺少 VERSION 文件"; fi
   __h_dir=$(nginx_instance_dir) || __h_dir=""
   if [ -d "$__h_dir" ]; then __h_count=$(find "$__h_dir" -maxdepth 1 -name '*.conf' 2>/dev/null | nginx_count_lines); fi
   if [ "$__h_count" -gt 0 ]; then nginx_check_ok "已注册实例配置: ${__h_count} 个"; else nginx_check_skip "尚未注册实例（nginxtoolbox instance add NAME）"; fi

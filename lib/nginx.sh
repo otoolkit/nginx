@@ -610,10 +610,10 @@ nginx_ping_instance() {
   __f=$(nginx_instance_file "$__n") || { log_error "实例名非法: $__n"; return "$SK_USAGE"; }
   [ -r "$__f" ] || { log_error "实例不存在: $__n"; return "$SK_PRECOND"; }
   __s=$(nginx_profile_get "$__f" NGTB_STATUS_URL ""); __c=$(nginx_profile_get "$__f" NGTB_CONF "")
-  if [ -n "$__s" ]; then os_has_cmd curl || { log_error "缺少工具: curl"; return "$SK_PRECOND"; }; run_timeout 5 curl -fsS --max-time 5 "$__s" >/dev/null 2>&1 || __rc=$?; if [ "$__rc" -eq 0 ]; then log_ok "Nginx stub_status 可访问: $__n"; return 0; fi; log_error "Nginx stub_status 探测失败: $__n（rc=$__rc）"; return "$SK_NET"; fi
+  if [ -n "$__s" ]; then os_has_cmd curl || { log_error "缺少工具: curl"; return "$SK_PRECOND"; }; run_timeout 5 curl -fsS --max-time 5 "$__s" >/dev/null 2>&1 || __rc=$?; if [ "$__rc" -eq 0 ]; then log_ok "Nginx stub_status 可访问: $__n"; return 0; fi; log_error "Nginx stub_status 探测失败: ${__n}（rc=${__rc}）"; return "$SK_NET"; fi
   __b=$(nginx_bin_resolve "$__f" 2>/dev/null) || { log_error "未找到 nginx/openresty 可执行文件"; return "$SK_PRECOND"; }
   [ -n "$__c" ] && [ -r "$__c" ] || { log_error "配置文件不存在或不可读: $__c"; return "$SK_PRECOND"; }
   run_timeout 5 "$__b" -t -c "$__c" >/dev/null 2>&1 || __rc=$?
   if [ "$__rc" -eq 0 ]; then log_ok "Nginx 配置校验通过: $__n"; return 0; fi
-  log_error "Nginx 配置校验失败或不可执行: $__n（rc=$__rc）"; return "$SK_NET"
+  log_error "Nginx 配置校验失败或不可执行: ${__n}（rc=${__rc}）"; return "$SK_NET"
 }

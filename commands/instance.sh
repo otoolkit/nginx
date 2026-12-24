@@ -68,7 +68,7 @@ _ngtb_inst_add() {
   nginx_instance_valid_name "$__name" || { log_error "实例名非法: $__name"; return "$SK_USAGE"; }
   __dir=$(nginx_instance_dir) || return $?
   __file=$(nginx_instance_file "$__name") || { log_error "实例名非法: $__name"; return "$SK_USAGE"; }
-  if [ -e "$__file" ] && [ "${__inst_force:-}" != "1" ]; then log_error "实例已存在: $__name（加 --force 覆盖）"; return "$SK_PRECOND"; fi
+  if [ -e "$__file" ] && [ "${__inst_force:-}" != "1" ]; then log_error "实例已存在: ${__name}（加 --force 覆盖）"; return "$SK_PRECOND"; fi
   local __v_flavor="${__inst_flavor:-auto}"
   local __v_env="${__inst_env:-}"
   local __v_prefix="${__inst_prefix:-/etc/nginx}"

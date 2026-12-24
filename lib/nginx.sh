@@ -597,7 +597,10 @@ nginx_check_summary_json() { printf '{"toolbox":"nginxtoolbox","title":"%s","ok"
 nginx_bin_resolve() {
   local __f=${1:-} __b="" __t=""
   if [ -n "$__f" ] && [ -r "$__f" ]; then __b=$(nginx_profile_get "$__f" NGTB_BIN ""); if [ -n "$__b" ]; then printf '%s\n' "$__b"; return 0; fi; fi
-  for __t in nginx openresty; do if os_has_cmd "$__t"; then printf '%s\n' "$__t"; return 0; fi; done
+  for __t in nginx openresty; do
+    __b=$(nginx_which "$__t" 2>/dev/null) || __b=""
+    if [ -n "$__b" ]; then printf '%s\n' "$__b"; return 0; fi
+  done
   return 1
 }
 nginx_client_bin() { local __b=""; __b=$(nginx_bin_resolve "${1:-}" 2>/dev/null) || return 1; printf '%s\n' "$__b"; }

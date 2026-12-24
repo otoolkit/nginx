@@ -14,7 +14,13 @@ cmd_related() {
   fi
   _ngtb_rel() {
     local __name=${1:-} __cli=${2:-} __desc=${3:-} __url=${4:-} __installed=false
-    if os_has_cmd "$__cli"; then __installed=true; fi
+    if [ -n "$__cli" ]; then
+      if os_has_cmd "$__cli"; then __installed=true; fi
+    else
+      if [ -n "${OTOOLKIT_DEPS_DIR:-}" ] && [ -d "${OTOOLKIT_DEPS_DIR}/bin" ]; then __installed=true
+      elif [ -d "${HOME}/.local/share/otoolkit-deps" ]; then __installed=true
+      fi
+    fi
     if [ "$__json" = "1" ]; then
       if [ "$__first" = "1" ]; then __first=0; else printf ','; fi
       printf '{"name":"%s","cli":"%s","installed":%s,"description":"%s","url":"%s"}' \

@@ -40,7 +40,7 @@ EOF
 $__findings
 EOF
   if [ "$__json" = "1" ]; then
-    printf '{"instance":"%s","findings":['
+    printf '{"instance":"%s","findings":[' "$(nginx_json_escape "$NGTB_I_NAME")"
     while IFS=$'\t' read -r __sev __id __msg; do
       [ -n "$__sev" ] || continue
       if [ "$__first" = "1" ]; then __first=0; else printf ','; fi

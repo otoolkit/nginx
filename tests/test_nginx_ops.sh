@@ -100,3 +100,35 @@ assert_contains "$out" '"cli":"prometheustoolbox"' "related prometheus"
 assert_exit_code 0 "$ENTRY" instance add nostatus --conf "$WORK/nginx.conf"
 assert_exit_code 3 "$ENTRY" status -i nostatus
 assert_exit_code 3 "$ENTRY" logs -i demo /no/such/error.log
+
+# CASE: audit --json 的 instance 字段是当前实例名（曾丢失 printf 参数变空）
+out=$("$ENTRY" audit --json 2>/dev/null)
+assert_contains "$out" '"instance":"demo"' "audit json instance name"
+
+# CASE: vhosts 有 ssl_certificate 但没有 root 时不串列
+cat >"$WORK/ssl-only.conf" <<EOF
+server {
+  listen 443 ssl;
+  server_name tls.example.com;
+  ssl_certificate $WORK/cert.pem;
+}
+EOF
+assert_exit_code 0 "$ENTRY" instance add sslonly --conf "$WORK/ssl-only.conf"
+out=$("$ENTRY" vhosts -i sslonly --json 2>/dev/null)
+assert_contains "$out" '"root":""' "vhosts empty root preserved"
+assert_contains "$out" "\"ssl_certificate\":\"$WORK/cert.pem\"" "vhosts cert stays in ssl_certificate"
+
+# CASE: config 使用实例 profile 的 --bin（而非只认 PATH 的 nginx）
+mkdir -p "$WORK/bin2"
+cat >"$WORK/bin2/nginx" <<'SH'
+#!/usr/bin/env bash
+case " $* " in
+  *" -v "*) printf 'nginx version: nginx/1.30.9\n' >&2; exit 0 ;;
+  *" -t "*) exit 1 ;;
+esac
+exit 0
+SH
+chmod +x "$WORK/bin2/nginx"
+assert_exit_code 0 "$ENTRY" instance add custombin --conf "$WORK/nginx.conf" --bin "$WORK/bin2/nginx"
+out=$("$ENTRY" config -i custombin --json 2>/dev/null)
+assert_contains "$out" '"valid":false' "config honors per-instance NGTB_BIN"

@@ -38,14 +38,16 @@ cmd_vhosts() {
         if (depth <= 0) in_srv = 0
       }
     }
-    END { for (i = 1; i <= n; i++) print listen[i] "\t" sn[i] "\t" root[i] "\t" cert[i] }
+    END { for (i = 1; i <= n; i++) print listen[i] "|" sn[i] "|" root[i] "|" cert[i] }
   ' <<EOF
 $__schema
 EOF
 )
   if [ "$__json" = "1" ]; then
     printf '['
-    while IFS=$'\t' read -r __listen __sn __root __cert; do
+    # 用非空白分隔符 |：IFS 为制表符时连续空字段会被 read 合并，
+    # 导致「有证书无 root」的 vhost 把证书路径读进 root、ssl_certificate 变空。
+    while IFS='|' read -r __listen __sn __root __cert; do
       [ -n "$__listen$__sn$__root$__cert" ] || continue
       if [ "$__first" = "1" ]; then __first=0; else printf ','; fi
       printf '{"listen":"%s","server_name":"%s","root":"%s","ssl_certificate":"%s"}' \
@@ -56,7 +58,7 @@ EOF
     printf ']\n'
   else
     printf 'LISTEN\tSERVER_NAME\tROOT\tSSL_CERTIFICATE\n'
-    printf '%s\n' "$__rows" | awk 'NF'
+    printf '%s\n' "$__rows" | awk -F'|' 'NF { printf "%s\t%s\t%s\t%s\n", $1, $2, $3, $4 }'
   fi
   return 0
 }

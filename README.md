@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 Nginx / OpenResty 运维工具箱，覆盖配置、运行时、证书、日志与上游诊断。
 
-> 当前版本 **0.3.0**：在 0.2.0 只读诊断基础上新增配置备份/恢复（默认演练与生产确认）及配置安全基线审计。
+> 当前版本 **0.3.1**：在 0.2.0 只读诊断基础上新增配置备份/恢复（默认演练与生产确认）及配置安全基线审计。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 

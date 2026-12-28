@@ -17,7 +17,8 @@ cmd_config() {
   __counts=$(nginx_conf_counts "$__schema")
   __srv=${__counts%% *}
   __up=${__counts##* }
-  if __bin=$(nginx_which nginx 2>/dev/null); then
+  # 优先实例 profile 的 NGTB_BIN（--bin），其次 PATH 中的 nginx/openresty
+  if __bin=$(nginx_bin_resolve "$NGTB_I_FILE" 2>/dev/null); then
     if run_timeout 5 "$__bin" -t -c "$__conf" >/dev/null 2>&1; then __valid="true"; else __valid="false"; fi
   fi
   if [ "$__json" = "1" ]; then
